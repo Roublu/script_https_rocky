@@ -12,3 +12,5 @@ account.conf
 *token*
 *.log
 resultado-*.json
+.secrets/
+exportados/

@@ -1,0 +1,10 @@
+**
+!Dockerfile
+!docker/
+!docker/**
+docker/**/__pycache__/
+docker/**/*.pyc
+docker/**/*.key
+docker/**/*.crt
+docker/**/*.pem
+docker/**/.secrets/

@@ -30,7 +30,7 @@ Os dois instaladores compartilham `lib/installer.py`; mantenha a pasta inteira a
 
 ### Obter por Git
 
-Após publicar este conteúdo no seu repositório, use sua URL real:
+Clone este repositório:
 
 ```bash
 git clone https://github.com/Roublu/script_https_rocky.git
@@ -38,9 +38,7 @@ cd script_https_rocky
 ./instalar-opcao-a.sh --plan
 ```
 
-A entrega também inclui um `rocky-https-installer.bundle`, que é um repositório Git portátil com commit. Se você o copiar para a VM, já pode clonar sem publicação:
-
-Nenhum repositório remoto foi criado ou publicado automaticamente. Suba somente os scripts/documentação; nunca as pastas privadas da CA/ACME ou o arquivo de VM com segredos.
+O clone acima já contém a revisão 4. Se recebeu arquivos sem permissão de execução, use `bash ./instalar-opcao-a.sh --plan` ou ajuste as permissões dos wrappers. Não copie somente os wrappers: mantenha `lib/`, `clientes/`, `docs/` e `tests/`.
 
 ### Executar A ou B
 
@@ -85,7 +83,7 @@ Cada etapa mostra descrição e pergunta `executar` ou `parar`. Etapas concluíd
 
 ### Parar e retomar
 
-O estado e os eventos ficam **fora do Git**, em `/script_https_rocky/A.json` ou `B.json`, privados de root. Execute o mesmo script para retomar usando os parâmetros salvos. Não apagar esse arquivo para “trocar de opção” numa VM pronta: use os clones separados.
+O estado e os eventos ficam **fora do Git**, em `/var/lib/rocky-https-installer/A.json` ou `/var/lib/rocky-https-installer/B.json`, privados de root. Execute o mesmo script para retomar usando os parâmetros salvos. Não apagar esse arquivo para “trocar de opção” numa VM pronta: use os clones separados.
 
 Para iniciar diretamente em uma etapa conhecida:
 
@@ -254,3 +252,57 @@ Os testes incluem confirmação de pacotes, preservação de zonas/configuraçã
 ## Referências
 
 Base: TXT e testes do Grupo 2; documentação [OpenSSL](https://docs.openssl.org/3.5/), [acme.sh](https://github.com/acmesh-official/acme.sh), [DuckDNS API](https://www.duckdns.org/spec.jsp), [NRPT Windows](https://learn.microsoft.com/en-us/powershell/module/dnsclient/add-dnsclientnrptrule), [confiança Windows](https://learn.microsoft.com/en-us/powershell/module/pki/import-certificate) e [confiança Ubuntu/Mint](https://ubuntu.com/server/docs/how-to/security/install-a-root-ca-certificate-in-the-trust-store/).
+
+
+## 9. Opção A com Docker — pacotes e configurações incluídos
+
+Agora existe também uma alternativa em contêiner, sem executar o instalador de VM
+no build. O [Dockerfile](Dockerfile) instala Rocky Linux 9, Apache, mod_ssl, BIND,
+OpenSSL, curl e Python. O código em [docker/](docker/) prepara página,
+VirtualHosts, zonas direta/reversa, CA interna, certificado e CRL.
+
+O [compose.yaml](compose.yaml) publica DNS TCP/UDP 53, HTTP 80 e HTTPS 443,
+fornece a senha da CA por secret local e mantém a PKI em volume persistente.
+Chaves são geradas na primeira execução, não dentro das camadas da imagem.
+O cliente ainda precisa confiar no certificado público dessa CA.
+
+```bash
+# Na máquina com Docker Engine + Compose ou Docker Desktop ativo:
+git clone https://github.com/Roublu/script_https_rocky.git
+cd script_https_rocky
+python3 docker/preparar.py
+```
+
+No Windows, pode usar `py -3 docker/preparar.py`. O preparador pergunta o IP,
+pede a senha da nova CA sem exibi-la e confirma antes de construir/subir o ambiente.
+
+```bash
+docker compose ps
+docker compose logs --tail 40
+python3 docker/testar.py
+```
+
+Padrão de acesso: `127.0.0.1` quando Docker está no próprio Windows/Mint. Se
+Docker estiver dentro da VM Rocky com IP Host-Only `.50`, escolha `192.168.20.50`
+na preparação. O domínio continua `www.apachehttps.com.br`; configure o cliente
+conforme o [guia completo Docker da opção A](docs/DOCKER_OPCAO_A.md).
+
+| Execução | O que prepara rede/serviços | Estado persistente |
+|---|---|---|
+| VM com scripts A/B | NetworkManager, firewalld e systemd nas oito etapas | Caminhos da revisão 4 descritos acima |
+| Docker — somente A | Bridge/publicação de portas pelo Compose; Apache/BIND supervisionados no contêiner | Volume `pki` e secret local `.secrets/ca_password` |
+
+O Docker não instala o VirtualBox/Windows/Mint, não importa OVA nem muda os
+adaptadores NAT + Host-Only do hospedeiro. Também não cria usuário `aula`/SSH:
+use `docker compose exec` e exporte a CA pública por `docker compose cp`.
+A CA do Docker é própria: não é a mesma dos OVAs A das etapas 3/4.
+
+A imagem usa a tag oficial `rockylinux:9`, que pode receber outra versão menor;
+confira `docker compose exec servidor cat /etc/rocky-release`. Não é uma afirmação
+de que a imagem Docker seja exatamente 9.9. Para requisito de versão exata,
+use uma imagem previamente verificada via argumento de build `ROCKY_IMAGE`.
+
+Validação local: testes Python com OpenSSL real e modelos de configuração.
+Este ambiente de desenvolvimento não possui Docker/Podman; build e teste integral
+estão preparados em [Actions](.github/workflows/docker-opcao-a.yml), mas precisam
+ser executados onde haja Docker. Isso não equivale a um build já aprovado.

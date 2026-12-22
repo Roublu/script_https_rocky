@@ -1,0 +1,27 @@
+{
+  "base_remota": "main 24891bf",
+  "testes_python": 29,
+  "testes_python_resultado": "OK",
+  "openssl_PKI_temporaria": "OK",
+  "compose_cli": "oficial v5.8.1",
+  "compose_config": [
+    {
+      "ip": "127.0.0.1",
+      "compose_config": "OK",
+      "portas": "53 TCP/UDP, 80/443 TCP",
+      "volume": "PKI persistente",
+      "secret": "referência a arquivo externo à imagem"
+    },
+    {
+      "ip": "192.168.20.50",
+      "compose_config": "OK",
+      "portas": "53 TCP/UDP, 80/443 TCP",
+      "volume": "PKI persistente",
+      "secret": "referência a arquivo externo à imagem"
+    }
+  ],
+  "build_imagem": "NÃO EXECUTADO: Docker/Podman indisponível",
+  "execucao_container": "NÃO EXECUTADA",
+  "workflow_integrado": "preparado; sem execução remota nesta entrega",
+  "publicacao_github": "não realizada"
+}

@@ -61,3 +61,13 @@ Antes de usar, leia README.md, docs/MANUTENCAO.md e docs/VALIDACAO.md.
 Não há senhas, token real ou chaves privadas no pacote.
 Os scripts foram validados localmente; a instalação completa automatizada
 precisa ser homologada num clone/snapshot Rocky e nos hosts reais.
+
+4) DOCKER — SOMENTE OPÇÃO A
+   Docker Engine + Compose ou Docker Desktop ativo, mais Python 3.
+   git clone https://github.com/Roublu/script_https_rocky.git
+   cd script_https_rocky
+   python3 docker/preparar.py
+   No Windows, alternativa: py -3 docker/preparar.py
+   Depois: docker compose ps e python3 docker/testar.py
+   CA própria em volume; importar só o certificado público no cliente.
+   Leia docs/DOCKER_OPCAO_A.md antes de executar.

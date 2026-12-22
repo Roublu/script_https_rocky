@@ -1,0 +1,34 @@
+services:
+  servidor:
+    build: .
+    image: rocky-https-opcao-a:local
+    hostname: ${LAB_HOSTNAME:-srv.apachehttps.com.br}
+    init: true
+    environment:
+      LAB_DOMAIN: ${LAB_DOMAIN:-www.apachehttps.com.br}
+      LAB_HOSTNAME: ${LAB_HOSTNAME:-srv.apachehttps.com.br}
+      LAB_PUBLIC_IP: ${LAB_PUBLIC_IP:-127.0.0.1}
+    ports:
+      - "${LAB_PUBLIC_IP:-127.0.0.1}:53:53/tcp"
+      - "${LAB_PUBLIC_IP:-127.0.0.1}:53:53/udp"
+      - "${LAB_PUBLIC_IP:-127.0.0.1}:80:80/tcp"
+      - "${LAB_PUBLIC_IP:-127.0.0.1}:443:443/tcp"
+    secrets:
+      - ca_password
+    volumes:
+      - pki:/var/lib/rocky-https/pki
+    networks:
+      - laboratorio
+    restart: unless-stopped
+    stop_grace_period: 20s
+
+secrets:
+  ca_password:
+    file: ./.secrets/ca_password
+
+volumes:
+  pki:
+
+networks:
+  laboratorio:
+    driver: bridge

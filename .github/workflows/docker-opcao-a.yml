@@ -1,0 +1,33 @@
+name: Validar Docker opcao A
+on:
+  workflow_dispatch:
+  push:
+    paths: ['Dockerfile', 'compose.yaml', '.dockerignore', 'docker/**', 'tests/**', '.github/workflows/docker-opcao-a.yml']
+  pull_request:
+    paths: ['Dockerfile', 'compose.yaml', '.dockerignore', 'docker/**', 'tests/**', '.github/workflows/docker-opcao-a.yml']
+permissions:
+  contents: read
+jobs:
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Testes Python
+        run: python3 -m unittest discover -s tests -v
+      - name: Dependencia DNS do teste no runner
+        run: sudo apt-get update && sudo apt-get install -y dnsutils
+      - name: Secret efemero exclusivo do teste
+        run: |
+          install -d -m 700 .secrets
+          python3 -c "import secrets,pathlib; p=pathlib.Path('.secrets/ca_password'); p.write_text(secrets.token_urlsafe(32)+'\n'); p.chmod(0o600)"
+      - name: Construir e iniciar
+        run: docker compose up --build -d
+      - name: Validar portas, TLS, CRL e persistencia
+        run: python3 docker/testar.py --reiniciar
+      - name: Logs
+        if: failure()
+        run: docker compose logs --tail 100
+      - name: Encerrar somente o laboratorio efemero do runner
+        if: always()
+        run: docker compose down --volumes
