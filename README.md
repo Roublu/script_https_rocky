@@ -33,7 +33,7 @@ Os dois instaladores compartilham `lib/installer.py`; mantenha a pasta inteira a
 Após publicar este conteúdo no seu repositório, use sua URL real:
 
 ```bash
-git clone URL_DO_SEU_REPOSITORIO rocky-https-installer
+git clone https://github.com/Roublu/script_https_rocky.git
 cd script_https_rocky
 ./instalar-opcao-a.sh --plan
 ```
