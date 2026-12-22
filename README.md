@@ -34,16 +34,11 @@ Após publicar este conteúdo no seu repositório, use sua URL real:
 
 ```bash
 git clone URL_DO_SEU_REPOSITORIO rocky-https-installer
-cd rocky-https-installer
+cd script_https_rocky
 ./instalar-opcao-a.sh --plan
 ```
 
 A entrega também inclui um `rocky-https-installer.bundle`, que é um repositório Git portátil com commit. Se você o copiar para a VM, já pode clonar sem publicação:
-
-```bash
-git clone /caminho/rocky-https-installer.bundle rocky-https-installer
-cd rocky-https-installer
-```
 
 Nenhum repositório remoto foi criado ou publicado automaticamente. Suba somente os scripts/documentação; nunca as pastas privadas da CA/ACME ou o arquivo de VM com segredos.
 
@@ -65,7 +60,7 @@ sudo -i
 Depois, entre na pasta clonada, usando o caminho real da sua instalação:
 
 ```bash
-cd /home/aula/rocky-https-installer
+cd /home/aula/script_https_rocky
 ./instalar-opcao-a.sh
 # OU, na outra VM:
 ./instalar-opcao-b.sh
@@ -90,7 +85,7 @@ Cada etapa mostra descrição e pergunta `executar` ou `parar`. Etapas concluíd
 
 ### Parar e retomar
 
-O estado e os eventos ficam **fora do Git**, em `/var/lib/rocky-https-installer/A.json` ou `B.json`, privados de root. Execute o mesmo script para retomar usando os parâmetros salvos. Não apagar esse arquivo para “trocar de opção” numa VM pronta: use os clones separados.
+O estado e os eventos ficam **fora do Git**, em `/script_https_rocky/A.json` ou `B.json`, privados de root. Execute o mesmo script para retomar usando os parâmetros salvos. Não apagar esse arquivo para “trocar de opção” numa VM pronta: use os clones separados.
 
 Para iniciar diretamente em uma etapa conhecida:
 
