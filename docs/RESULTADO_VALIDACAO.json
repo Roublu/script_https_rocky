@@ -1,0 +1,17 @@
+{
+  "revisao": 4,
+  "data": "2026-12-22",
+  "python_tests": 23,
+  "python_tests_result": "OK",
+  "bash_syntax": "OK",
+  "powershell_parser": "PowerShell oficial 7.7.1: sintaxe OK",
+  "powershell_headers": "cinco cenários simulados HTTP/CRL aprovados; sem execução de cmdlets Windows",
+  "CA_CRL": "OpenSSL real em diretório temporário; repetição preservou chave, certificado, CSR, extensões e estado",
+  "bind_candidate": "testes controlados: candidato validado antes da troca; falha não substitui arquivo ativo nem reinicia serviço atual",
+  "hosts": "aliases, comentários e localhost preservados; repetição sem duplicar nomes",
+  "limites": [
+    "Instalação integral em Rocky/Windows/Mint reais não executada nesta revisão",
+    "Não executados DNF/APT, BIND/Apache reais, emissão pública ou alterações DuckDNS",
+    "README visual do projeto preservado; nenhuma publicação no GitHub"
+  ]
+}

@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+*.key
+*.pem
+*.crt
+*.cer
+*.pfx
+*.p12
+account.conf
+*token*
+*.log
+resultado-*.json

@@ -1,0 +1,63 @@
+ROCKY HTTPS — 4 ENTRADAS INTERATIVAS
+
+REVISÃO 4 — 22/12/2026. Consulte docs/REVISAO_4.md.
+OVA A etapa 3: confira o repasse e use instalar-opcao-a.sh --start 4.
+OVA A etapa 4: valide DNS e use instalar-opcao-a.sh --start 5.
+Esses checkpoints não são da opção B. --start não valida etapas anteriores.
+Não recrie CA/chaves/banco só por ter importado uma VM pronta.
+
+1) VM ROCKY / SERVIDOR
+   Se Git não existir: sudo dnf install git (DNF pergunta antes de instalar).
+   Copie o arquivo .bundle para a VM ou publique os arquivos num Git remoto.
+   Exemplo com o bundle local:
+     git clone /caminho/rocky-https-installer.bundle rocky-https-installer
+     cd rocky-https-installer
+     ./instalar-opcao-a.sh --plan
+
+   Entre root SEPARADAMENTE:
+     sudo -i
+   Após aparecer root:
+     cd /home/aula/rocky-https-installer
+     ./instalar-opcao-a.sh
+   OU na VM da opção B:
+     ./instalar-opcao-b.sh
+
+   Os scripts perguntam parâmetros, pacotes, ações e cada próxima etapa.
+   Digite parar para encerrar; execute o mesmo script para retomar.
+   Não instalar o servidor na máquina hospedeira Mint.
+   Não ligar dois servidores com 192.168.20.50 simultaneamente.
+
+2) WINDOWS 11 / HOSPEDEIRO
+   Abra PowerShell COMO ADMINISTRADOR do usuário de teste.
+   Entre na pasta clonada/extraída, FORA da sessão SSH da VM.
+     .\clientes\windows11.ps1 -Opcao A
+   OU:
+     .\clientes\windows11.ps1 -Opcao B -Dominio SEU_NOME.duckdns.org
+   Para validar só a parte 4, sem exigir Apache:
+     .\clientes\windows11.ps1 -Opcao A -SomenteDNS
+   Para repetir após reiniciar a VM:
+     .\clientes\windows11.ps1 -Opcao B -SomenteTestes
+
+   O script pergunta a pasta real (por exemplo F:\Downloads), verifica
+   ferramentas e oferece NRPT/CA somente com confirmação. A exige hash
+   SHA-256 conferido na console da VM. Não copiar ca.key.
+
+3) LINUX MINT / HOSPEDEIRO
+   Execute normalmente sem sudo; alterações opcionais usam sudo após perguntar.
+     ./clientes/linux-mint.sh --plan
+     ./clientes/linux-mint.sh --option A
+   OU:
+     ./clientes/linux-mint.sh --option B --domain SEU_NOME.duckdns.org
+   Para validar só DNS da parte 4, sem HTTPS:
+     ./clientes/linux-mint.sh --option A --somente-dns
+   Somente testes:
+     ./clientes/linux-mint.sh --option A --somente-testes
+
+   Requer Python 3. Oferece instalar ferramentas ausentes via apt.
+   A opção hosts é por nome e com backup; dig explícito verifica BIND.
+   CA A é confiada no sistema só depois de conferir SHA-256 e confirmar.
+
+Antes de usar, leia README.md, docs/MANUTENCAO.md e docs/VALIDACAO.md.
+Não há senhas, token real ou chaves privadas no pacote.
+Os scripts foram validados localmente; a instalação completa automatizada
+precisa ser homologada num clone/snapshot Rocky e nos hosts reais.
